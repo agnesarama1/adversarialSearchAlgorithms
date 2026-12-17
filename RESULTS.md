@@ -1,14 +1,14 @@
-# Rezultatet eksperimentale
+# Benchmark results
 
-Python 3.14.7 · chess 1.11.2 · Darwin arm64 · mediana e 3 matjeve për rresht.
+Python 3.14.7 · chess 1.11.2 · Darwin arm64 · median of 3 runs per row.
 
-Vlerësimi në centiushtarë (cp) është nga këndvështrimi i së bardhës. Kolonat e fundit krahasojnë Alpha-Beta me MiniMax në të njëjtën thellësi.
+Scores are in centipawns (cp) from White's perspective. Node reduction and speedup compare Alpha-Beta with MiniMax at the same depth.
 
-## E bardha në lëvizje
+## White to move
 
 `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 w - - 0 1`
 
-| Thellësia | Algoritmi | Nyje | Koha (ms) | Lëvizja | cp | PV | Ulja e nyjeve | Përshpejtimi |
+| Depth | Algorithm | Nodes | Time (ms) | Best move | Score (cp) | Principal variation | Node reduction | Speedup |
 |---:|---|---:|---:|---|---:|---|---:|---:|
 | 1 | MiniMax | 9 | 0.0868 | Qxd5 | +960 | 1. Qxd5 | — | — |
 | 1 | Alpha-Beta | 9 | 0.0878 | Qxd5 | +960 | 1. Qxd5 | 0.00% | 0.99× |
@@ -19,11 +19,11 @@ Vlerësimi në centiushtarë (cp) është nga këndvështrimi i së bardhës. Ko
 | 4 | MiniMax | 109986 | 855.7286 | Qxd5 | +962 | 1. Qxd5 f5 2. Qb7+ Kh6 | — | — |
 | 4 | Alpha-Beta | 423 | 4.2897 | Qxd5 | +962 | 1. Qxd5 f5 2. Qb7+ Kh6 | 99.62% | 199.48× |
 
-## E zeza në lëvizje
+## Black to move
 
 `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 b - - 0 1`
 
-| Thellësia | Algoritmi | Nyje | Koha (ms) | Lëvizja | cp | PV | Ulja e nyjeve | Përshpejtimi |
+| Depth | Algorithm | Nodes | Time (ms) | Best move | Score (cp) | Principal variation | Node reduction | Speedup |
 |---:|---|---:|---:|---|---:|---|---:|---:|
 | 1 | MiniMax | 29 | 0.2464 | Qxf3+ | -1003 | 1...Qxf3+ | — | — |
 | 1 | Alpha-Beta | 29 | 0.2454 | Qxf3+ | -1003 | 1...Qxf3+ | 0.00% | 1.00× |

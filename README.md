@@ -1,46 +1,46 @@
-# MiniMax dhe Alpha-Beta Pruning në shah
+# MiniMax and Alpha-Beta Pruning in Chess
 
-**Inteligjenca Artificiale · Detyra 3 · Teoria e lojërave**
+**Artificial Intelligence · Assignment 3 · Game Theory**
 
-[Kërkesat e detyrës](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra3.md) · [Rezultatet e plota](RESULTS.md) · [Ekzekutimi](#ekzekutimi) · [Metodologjia](#metodologjia)
+[Assignment brief](https://github.com/adrianymeri/Artificial-Intelligence-2026/blob/main/Detyra3.md) · [Full benchmark results](RESULTS.md) · [Quick start](#quick-start) · [Methodology](#methodology)
 
-Sa nyje mund të shmangë Alpha-Beta pa ndryshuar vendimin e MiniMax? Për ta matur këtë, projekti analizon të njëjtën fundlojë shahu në katër thellësi kërkimi, fillimisht me të bardhën në lëvizje dhe më pas me të zezën.
+How much of a chess game tree can Alpha-Beta skip while preserving the decision made by exhaustive MiniMax? This project compares both algorithms on a queen-and-pawn endgame at depths 1 through 4, with each side moving first.
 
-**Në të tetë krahasimet, të dy algoritmet zgjodhën të njëjtën lëvizje dhe prodhuan të njëjtin vlerësim e të njëjtin variacion kryesor.** Në thellësinë 4, Alpha-Beta vizitoi 99,62% më pak nyje për të bardhën dhe 98,93% më pak për të zezën.
+**Both algorithms returned the same best move, score, and principal variation in all eight comparisons.** At depth 4, Alpha-Beta visited 99.62% fewer nodes with White to move and 98.93% fewer with Black to move.
 
-## Rezultatet në thellësinë 4
+## Depth 4 results
 
-| Treguesi | E bardha në lëvizje | E zeza në lëvizje |
+| Metric | White to move | Black to move |
 |:---|---:|---:|
-| Lëvizja e zgjedhur | **`1. Qxd5`** | **`1...Qxd4`** |
-| Vlerësimi | +962 cp | −98 cp |
-| Nyje të vizituara nga MiniMax | 109 986 | 289 748 |
-| Nyje të vizituara nga Alpha-Beta | 423 | 3 096 |
-| Koha e MiniMax | 855,73 ms | 2 343,64 ms |
-| Koha e Alpha-Beta | 4,29 ms | 34,79 ms |
-| Përshpejtimi | **199,48×** | **67,36×** |
+| Best move | **`1. Qxd5`** | **`1...Qxd4`** |
+| Evaluation | +962 cp | −98 cp |
+| MiniMax nodes | 109,986 | 289,748 |
+| Alpha-Beta nodes | 423 | 3,096 |
+| MiniMax time | 855.73 ms | 2,343.64 ms |
+| Alpha-Beta time | 4.29 ms | 34.79 ms |
+| Speedup | **199.48×** | **67.36×** |
 
-Vlerësimi jepet nga këndvështrimi i së bardhës. Një ushtar vlen 100 njësi (*centipawns*, cp). Vlerat pozitive favorizojnë të bardhën, ndërsa ato negative favorizojnë të zezën.
+Scores use White’s perspective. Positive values favor White, negative values favor Black, and 100 centipawns (cp) equal one pawn.
 
-**Variacioni kryesor** (*Principal Variation*, PV) tregon vazhdimin që zgjedh kërkimi kur të dy lojtarët luajnë përgjigjen më të mirë sipas modelit.
+The **principal variation (PV)** shows the sequence of moves each side chooses under optimal play within the search horizon.
 
-- **E bardha** kap mbretëreshën e pambrojtur në d5. Linja vijon me `1. Qxd5 f5 2. Qb7+ Kh6`.
-- **E zeza** fiton ushtarin në d4 dhe ruan mbretëreshën. Linja vijon me `1...Qxd4 2. Kh3 Qd7+ 3. Qf5`.
+- **White to move** — White captures the undefended black queen on d5. The full line is `1. Qxd5 f5 2. Qb7+ Kh6`.
+- **Black to move** — Black wins the pawn on d4 and keeps the queen. The full line is `1...Qxd4 2. Kh3 Qd7+ 3. Qf5`.
 
-## Ekzekutimi
+## Quick start
 
-Kërkohen **Python 3.10+** dhe biblioteka [`chess==1.11.2`](requirements.txt). Biblioteka ofron rregullat e shahut, gjenerimin e lëvizjeve ligjore dhe shënimin algjebrik standard (SAN). Projekti implementon vetë kërkimin dhe vlerësimin e pozicioneve.
+The project requires **Python 3.10 or later**. The [pinned chess library](requirements.txt) handles chess rules, legal moves, and standard algebraic notation (SAN). The project implements the search algorithms and evaluation function directly.
 
-### Instalimi
+### Clone the repository
 
 ```sh
 git clone https://github.com/agnesarama1/adversarialSearchAlgorithms.git
 cd adversarialSearchAlgorithms
 ```
 
-Nga dosja kryesore e projektit, krijoni dhe aktivizoni mjedisin virtual.
+### Create and activate a virtual environment
 
-**macOS / Linux**
+**macOS and Linux**
 
 ```sh
 python3 -m venv .venv
@@ -54,9 +54,7 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Testet dhe matjet
-
-Me mjedisin virtual aktiv, ekzekutoni komandat e mëposhtme në cilindo sistem.
+### Install dependencies, run tests, and benchmark
 
 ```sh
 python -m pip install -r requirements.txt
@@ -64,20 +62,22 @@ python -m unittest -v
 python benchmark.py
 ```
 
-Komanda e fundit afishon dy tabela në formatin Markdown me gjithsej 16 rreshta matjesh. Për t’i ruajtur matjet e reja veçmas nga [rezultatet e raportuara](RESULTS.md), përdorni një skedar tjetër.
+The benchmark prints two Markdown tables covering 16 configurations across two algorithms, two sides to move, and four depths. Each row reports the median of three runs by default.
+
+To use five runs per configuration and save a separate report while preserving [the original measurements](RESULTS.md), run the following command.
 
 ```sh
 python benchmark.py --repeats 5 --output results-local.md
 ```
 
-## Pozicioni fillestar
+## Starting position
 
-Të dy skenarët nisin me të njëjtën vendosje të figurave. Në shënimin FEN, vetëm fusha e dytë ndryshon sipas radhës së lojtarit.
+Both scenarios use the same piece placement. Only the active color in the Forsyth–Edwards Notation (FEN) string changes.
 
-| Radha | FEN |
+| Side to move | FEN |
 |:---|:---|
-| E bardha | `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 w - - 0 1` |
-| E zeza | `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 b - - 0 1` |
+| White | `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 w - - 0 1` |
+| Black | `8/5pk1/6p1/3q4/3P4/5Q2/5PK1/8 b - - 0 1` |
 
 ```text
     a b c d e f g h
@@ -92,63 +92,63 @@ Të dy skenarët nisin me të njëjtën vendosje të figurave. Në shënimin FEN
     a b c d e f g h
 ```
 
-Shkronjat e mëdha përfaqësojnë figurat e bardha. Në diagonalen **d5–e4–f3–g2**, mbretëresha e bardhë mbron mbretin e vet nga mbretëresha e zezë. Kjo kufizon lëvizjet e saj. Në pozicionin fillestar, e bardha ka 8 lëvizje ligjore dhe e zeza ka 28.
+Uppercase letters represent White’s pieces. Along the **d5–e4–f3–g2** diagonal, Black’s queen pins White’s queen to the king. White can capture the attacking queen but cannot move the queen off that diagonal. White has 8 legal moves in the starting position, while Black has 28.
 
-## Metodologjia
+## Methodology
 
-### Kërkimi
+### Search
 
-Një nivel i pemës përfaqëson një gjysmëlëvizje. Në thellësinë 4, secili lojtar lëviz dy herë, përveç rasteve kur loja përfundon më herët.
+Each level of the tree represents one move by one player, called a *ply*. At depth 4, each player moves twice unless the game ends earlier.
 
-**MiniMax** shqyrton të gjitha vazhdimet ligjore deri në kufirin e kërkimit. E bardha zgjedh vlerën më të lartë dhe e zeza më të ulëtën. Vlerat e pozicioneve fundore përcillen nga gjethet drejt rrënjës për të përcaktuar lëvizjen fillestare.
+**MiniMax** explores all legal continuations until the depth limit or a terminal position. White maximizes the score and Black minimizes it. Each parent takes the best available child score for the player to move. The root then identifies the best first move.
 
-**Alpha-Beta** mban dy kufij gjatë kërkimit. Alfa (α) është kufiri i poshtëm që e bardha mund të sigurojë, ndërsa beta (β) është kufiri i sipërm që e zeza mund të imponojë. Kur **α ≥ β**, kërkimi ndërpret shqyrtimin e degës sepse vazhdimet e tjera nuk mund të përmirësojnë vendimin e marrë më lart në pemë.
+**Alpha-Beta** tracks a lower bound for White (α) and an upper bound for Black (β). When **α ≥ β**, the remaining alternatives at that node cannot improve the decision higher in the tree. The algorithm skips them.
 
-Të dy variantet përdorin të njëjtin funksion vlerësimi dhe të njëjtën renditje të lëvizjeve. Promovimet dhe kapjet me vlerë të lartë shqyrtohen të parat. Kur dy lëvizje kanë vlerë të njëjtë, ruhet e para. Asnjëri variant nuk ripërdor vlerësime të pozicioneve të vizituara më parë.
+Both variants use the same evaluation function and move ordering. Promotions and high-value captures receive priority. Ties go to the first move encountered. Neither variant caches previously evaluated positions, so the node counts isolate the effect of pruning.
 
-### Funksioni i vlerësimit
+### Position evaluation
 
-Në kufirin e kërkimit, vlerësimi i një pozicioni aktiv është diferenca mes pikëve të së bardhës dhe atyre të së zezës. Peshat e mëposhtme janë heuristike.
+At the depth limit, the evaluator subtracts Black’s points from White’s. The following heuristic weights apply to each side.
 
-| Faktori | Kontributi për secilën palë |
+| Factor | Contribution |
 |:---|:---|
-| Materiali | Ushtari 100, kali 320, oficeri 330, torra 500, mbretëresha 900 |
-| Përparimi i ushtarëve | +8 për çdo rresht të përshkuar nga rreshti fillestar |
-| Lëvizshmëria | +2 për çdo katror që sulmon një kalë, oficer, torrë ose mbretëreshë, duke përjashtuar katrorët e zënë nga figurat e veta |
-| Kontrolli i qendrës | +5 për secilin nga katrorët d4, d5, e4 dhe e5 që kontrollon pala, pavarësisht numrit të sulmuesve |
-| Mbrojtja e mbretit | +12 për çdo ushtar të vetin pranë mbretit |
-| Sulmi ndaj mbretit | +9 për çdo katror të sulmuar pranë mbretit kundërshtar dhe +25 për shah |
+| Material | Pawn 100, knight 320, bishop 330, rook 500, queen 900 |
+| Pawn advancement | +8 per rank advanced from the starting rank |
+| Mobility | +2 per square attacked by each knight, bishop, rook, or queen, excluding squares occupied by friendly pieces |
+| Central control | +5 per distinct square controlled among d4, d5, e4, and e5 |
+| King shelter | +12 per friendly pawn adjacent to the king |
+| King pressure | +9 per distinct attacked square adjacent to the opposing king and +25 for giving check |
 
-Kërkimi kontrollon përfundimin e lojës përpara vlerësimit statik. Mati vlen **100 000 pikë minus largësinë nga rrënja në gjysmëlëvizje**, me shenjë sipas fituesit. Kjo favorizon matin më të shpejtë dhe shtyrjen e një humbjeje të pashmangshme. Pati dhe barazimet automatike vlejnë zero. Modeli nuk trajton kërkesat fakultative për barazim.
+Terminal outcomes take precedence over static evaluation. Checkmate has a magnitude of **100,000 minus the number of plies from the root**, positive for a White win and negative for a Black win. This favors faster wins and delays unavoidable losses. Stalemate and automatic draws score zero. The search does not model optional draw claims.
 
-### Matja e performancës
+### Performance measurement
 
-Matjet e publikuara u kryen me Python 3.14.7 dhe `chess` 1.11.2 në macOS arm64. Pas një kërkimi paraprak për secilën ngjyrë, programi alternon rendin e algoritmeve dhe raporton medianën e tri matjeve për çdo konfigurim.
+The [recorded experiment](RESULTS.md) used Python 3.14.7 and chess 1.11.2 on macOS arm64. After a warm-up search for each side, the benchmark alternates the order of the algorithms between trials and reports the median of three timings per configuration.
 
-| Metrika | Llogaritja |
+| Metric | Definition |
 |:---|:---|
-| Nyjet | Çdo vizitë në pemë, përfshirë rrënjën dhe gjethet |
-| Koha | Kohëzgjatja e thirrjes së kërkimit, matur me `perf_counter_ns()` dhe kthyer në milisekonda |
-| Ulja e nyjeve | 100 × (1 − nyjet e Alpha-Beta / nyjet e MiniMax) |
-| Përshpejtimi | Koha e MiniMax / koha e Alpha-Beta |
+| Nodes explored | Every visit to a search node, including the root and leaves |
+| Execution time | Elapsed time for the search call alone, measured with `perf_counter_ns()` and converted to milliseconds |
+| Node reduction | 100 × (1 − Alpha-Beta nodes / MiniMax nodes) |
+| Speedup | MiniMax time / Alpha-Beta time |
 
-Programi verifikon që përsëritjet japin rezultate të qëndrueshme, që të dy algoritmet përputhen në vlerësim dhe në të gjithë variacionin kryesor, si dhe që Alpha-Beta nuk viziton më shumë nyje se MiniMax. Koha mund të ndryshojë sipas pajisjes dhe ngarkesës së sistemit.
+The benchmark checks that repeated searches produce consistent results, that both algorithms agree on the score and full principal variation, and that Alpha-Beta visits at most as many nodes as MiniMax. Timings vary with hardware and system load.
 
-## Interpretimi i rezultateve
+## Interpreting the results
 
-**Ndikimi i thellësisë.** Në thellësinë 1 të dy algoritmet vizitojnë të njëjtat nyje, sepse secila lëvizje çon drejtpërdrejt në një gjethe. Nga thellësia 3 në 4, numri i nyjeve të MiniMax rritet rreth 24 herë për të bardhën dhe 23 herë për të zezën. Për Alpha-Beta, rritja përkatëse është rreth 3 dhe 5 herë.
+**Search depth.** At depth 1, every move leads directly to a leaf, so both algorithms visit the same number of nodes. From depth 3 to 4, MiniMax node counts grow by roughly 24× for White and 23× for Black. Alpha-Beta node counts grow by about 3× and 5× respectively.
 
-**Efekti i horizontit.** Në thellësinë 1, e zeza zgjedh `1...Qxf3+` me vlerësim −1003 cp. Kërkimi ndalet menjëherë pas kapjes së mbretëreshës së bardhë. Në thellësinë 2, kërkimi përfshin edhe përgjigjen `2. Kxf3`, ndaj e zeza zgjedh `1...Qg5+`. Në thellësitë 3 dhe 4 zgjedh `1...Qxd4`.
+**Horizon effect.** At depth 1, Black chooses `1...Qxf3+` with a score of −1,003 cp. The search stops immediately after Black captures White’s queen. At depth 2, Black can see the recapture `2. Kxf3` and chooses `1...Qg5+` instead. At depths 3 and 4, Black prefers `1...Qxd4`.
 
-**Përfundimi.** Në këtë fundlojë, Alpha-Beta ruajti vendimin e MiniMax në çdo thellësi dhe uli kohën e kërkimit në thellësitë 2–4. Lëvizjet e zgjedhura janë optimale për thellësinë dhe funksionin e përdorur. Përshpejtimi i matur varet edhe nga pozicioni dhe renditja e lëvizjeve.
+**Conclusion.** In this endgame, Alpha-Beta preserved the MiniMax decision at every tested depth and reduced runtime at depths 2 through 4. The best moves are optimal for the chosen depth and evaluation function. The measured speedups depend on the position and move ordering.
 
-## Struktura e projektit
+## Project structure
 
-| Skedari | Përmbajtja |
+| File | Purpose |
 |:---|:---|
-| [`search.py`](search.py) | Pozicioni fillestar, renditja e lëvizjeve, MiniMax, Alpha-Beta dhe variacioni kryesor |
-| [`evaluation.py`](evaluation.py) | Peshat e figurave dhe vlerësimi pozicional |
-| [`benchmark.py`](benchmark.py) | Eksperimentet, verifikimi i rezultateve dhe gjenerimi i tabelave |
-| [`tests/test_search.py`](tests/test_search.py) | Testet e kërkimit, të vlerësimit dhe të përfundimit të lojës |
-| [`requirements.txt`](requirements.txt) | Versioni i bibliotekës së shahut |
-| [`RESULTS.md`](RESULTS.md) | Të 16 matjet me lëvizjet, vlerësimet dhe variacionet kryesore |
+| [`search.py`](search.py) | Starting position, move ordering, MiniMax, Alpha-Beta, and principal variation |
+| [`evaluation.py`](evaluation.py) | Piece values and positional scoring |
+| [`benchmark.py`](benchmark.py) | Paired experiments, consistency checks, and Markdown report generation |
+| [`tests/test_search.py`](tests/test_search.py) | Search, evaluation, and terminal-position tests |
+| [`requirements.txt`](requirements.txt) | Pinned chess dependency |
+| [`RESULTS.md`](RESULTS.md) | All 16 measurements with moves, scores, and principal variations |
