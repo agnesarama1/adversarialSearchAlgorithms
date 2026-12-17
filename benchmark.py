@@ -25,16 +25,16 @@ def compare(board, depth, repeats):
 
 
 def report(repeats):
-    lines = ["# Rezultatet eksperimentale", "",
+    lines = ["# Benchmark results", "",
              f"Python {platform.python_version()} · chess {chess.__version__} · "
-             f"{platform.system()} {platform.machine()} · mediana e {repeats} matjeve për rresht.",
-             "", "Vlerësimi në centiushtarë (cp) është nga këndvështrimi i së bardhës. "
-             "Kolonat e fundit krahasojnë Alpha-Beta me MiniMax në të njëjtën thellësi."]
-    for color, title in [(True, "E bardha"), (False, "E zeza")]:
+             f"{platform.system()} {platform.machine()} · median of {repeats} {'run' if repeats == 1 else 'runs'} per row.",
+             "", "Scores are in centipawns (cp) from White's perspective. "
+             "Node reduction and speedup compare Alpha-Beta with MiniMax at the same depth."]
+    for color, title in [(True, "White"), (False, "Black")]:
         board = starting_board(color)
         search(board, 2)  # Warm up before measuring.
-        lines.extend(["", f"## {title} në lëvizje", "", f"`{board.fen()}`", "",
-                      "| Thellësia | Algoritmi | Nyje | Koha (ms) | Lëvizja | cp | PV | Ulja e nyjeve | Përshpejtimi |",
+        lines.extend(["", f"## {title} to move", "", f"`{board.fen()}`", "",
+                      "| Depth | Algorithm | Nodes | Time (ms) | Best move | Score (cp) | Principal variation | Node reduction | Speedup |",
                       "|---:|---|---:|---:|---|---:|---|---:|---:|"])
         for depth in range(1, 5):
             base, ab, t1, t2 = compare(board, depth, repeats)
